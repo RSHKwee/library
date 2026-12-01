@@ -212,7 +212,8 @@ public class FileUtils {
     File l_File = null;
     URL resourceUrl;
     try {
-      resourceUrl = Thread.currentThread().getContextClassLoader().getResource(a_file);
+      resourceUrl = Thread.currentThread().getContextClassLoader()
+          .getResource(a_file);
       if (resourceUrl != null) {
         // Get the resource directory path
         String resourceDirectory = resourceUrl.getPath();
@@ -234,13 +235,15 @@ public class FileUtils {
    */
   public static File getResourceAsFile(String resourcePath) {
     try {
-      InputStream in = ClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+      InputStream in = ClassLoader.getSystemClassLoader()
+          .getResourceAsStream(resourcePath);
       if (in == null) {
         LOGGER.info(resourcePath.toString() + " File is empty.");
         return null;
       }
 
-      File tempFile = File.createTempFile(String.valueOf(in.hashCode()), ".tmp");
+      File tempFile = File.createTempFile(String.valueOf(in.hashCode()),
+          ".tmp");
       tempFile.deleteOnExit();
 
       try (FileOutputStream out = new FileOutputStream(tempFile)) {
@@ -266,7 +269,8 @@ public class FileUtils {
    * @param a_comment Start string of comments.
    * @return true if content equals otherwise false.
    */
-  static public boolean FileContentsEquals(String a_file1, String a_file2, String a_comment) {
+  static public boolean FileContentsEquals(String a_file1, String a_file2,
+      String a_comment) {
     boolean bstat = false;
     try {
       String l_content_1 = readFile(a_file1, a_comment);
@@ -280,7 +284,8 @@ public class FileUtils {
         LOGGER.log(Level.FINE, "Dif Line1 & 2: " + sdif);
       }
     } catch (IOException e) {
-      LOGGER.log(Level.FINE, "FileContentsEquals: File 1: " + a_file1 + " File 2:" + a_file2);
+      LOGGER.log(Level.FINE,
+          "FileContentsEquals: File 1: " + a_file1 + " File 2:" + a_file2);
       LOGGER.info(e.getMessage());
     }
     return bstat;
@@ -304,9 +309,11 @@ public class FileUtils {
    * @return Filecontents without comments (line starts with #)
    * @throws IOException
    */
-  static private String readFile(String a_fileName, String a_comment) throws IOException {
+  static private String readFile(String a_fileName, String a_comment)
+      throws IOException {
     StringBuilder content = new StringBuilder();
-    try (BufferedReader reader = new BufferedReader(new FileReader(a_fileName))) {
+    try (BufferedReader reader = new BufferedReader(
+        new FileReader(a_fileName))) {
       String line;
       while ((line = reader.readLine()) != null) {
         if (!line.startsWith(a_comment)) {
@@ -320,7 +327,8 @@ public class FileUtils {
 
   public static String filterDifference(String str1, String str2) {
     int index = 0;
-    while (index < str1.length() && index < str2.length() && str1.charAt(index) == str2.charAt(index)) {
+    while (index < str1.length() && index < str2.length()
+        && str1.charAt(index) == str2.charAt(index)) {
       index++;
     }
     if (index == str1.length() || index == str2.length()) {
@@ -330,43 +338,55 @@ public class FileUtils {
   }
 
   // Basis methode om alle File objecten te krijgen
-  public static List<File> getAllFiles(String directoryPath) throws IOException {
-    return getAllFiles(directoryPath, Integer.MAX_VALUE, EnumSet.noneOf(FileVisitOption.class));
+  public static List<File> getAllFiles(String directoryPath)
+      throws IOException {
+    return getAllFiles(directoryPath, Integer.MAX_VALUE,
+        EnumSet.noneOf(FileVisitOption.class));
   }
 
   // Met maximale diepte
-  public static List<File> getAllFiles(String directoryPath, int maxDepth) throws IOException {
-    return getAllFiles(directoryPath, maxDepth, EnumSet.noneOf(FileVisitOption.class));
+  public static List<File> getAllFiles(String directoryPath, int maxDepth)
+      throws IOException {
+    return getAllFiles(directoryPath, maxDepth,
+        EnumSet.noneOf(FileVisitOption.class));
   }
 
   // Volledige controle
-  public static List<File> getAllFiles(String directoryPath, int maxDepth, Set<FileVisitOption> options)
-      throws IOException {
-    try (var walk = Files.walk(Paths.get(directoryPath), maxDepth, options.toArray(new FileVisitOption[0]))) {
-      return walk.filter(Files::isRegularFile).map(Path::toFile).collect(Collectors.toList());
+  public static List<File> getAllFiles(String directoryPath, int maxDepth,
+      Set<FileVisitOption> options) throws IOException {
+    try (var walk = Files.walk(Paths.get(directoryPath), maxDepth,
+        options.toArray(new FileVisitOption[0]))) {
+      return walk.filter(Files::isRegularFile).map(Path::toFile)
+          .collect(Collectors.toList());
     }
   }
 
   // File objecten gesorteerd op naam
-  public static List<File> getAllFilesSortedByName(String directoryPath) throws IOException {
+  public static List<File> getAllFilesSortedByName(String directoryPath)
+      throws IOException {
     try (var walk = Files.walk(Paths.get(directoryPath))) {
-      return walk.filter(Files::isRegularFile).map(Path::toFile).sorted(Comparator.comparing(File::getName))
+      return walk.filter(Files::isRegularFile).map(Path::toFile)
+          .sorted(Comparator.comparing(File::getName))
           .collect(Collectors.toList());
     }
   }
 
   // File objecten gesorteerd op grootte
-  public static List<File> getAllFilesSortedBySize(String directoryPath) throws IOException {
+  public static List<File> getAllFilesSortedBySize(String directoryPath)
+      throws IOException {
     try (var walk = Files.walk(Paths.get(directoryPath))) {
-      return walk.filter(Files::isRegularFile).map(Path::toFile).sorted(Comparator.comparingLong(File::length))
+      return walk.filter(Files::isRegularFile).map(Path::toFile)
+          .sorted(Comparator.comparingLong(File::length))
           .collect(Collectors.toList());
     }
   }
 
   // Alleen leesbare bestanden
-  public static List<File> getReadableFiles(String directoryPath) throws IOException {
+  public static List<File> getReadableFiles(String directoryPath)
+      throws IOException {
     try (var walk = Files.walk(Paths.get(directoryPath))) {
-      return walk.filter(Files::isRegularFile).map(Path::toFile).filter(File::canRead).collect(Collectors.toList());
+      return walk.filter(Files::isRegularFile).map(Path::toFile)
+          .filter(File::canRead).collect(Collectors.toList());
     }
   }
 
@@ -450,6 +470,31 @@ public class FileUtils {
       return Math.max(0, relative.getNameCount() - 1);
     }
     return 0;
+  }
+
+  /**
+   * 
+   */
+  public static File getDirectory(String a_file) {
+    return getDirectory(Paths.get(a_file));
+  }
+
+  public static File getDirectory(File a_file) {
+    return getDirectory(a_file.toPath());
+  }
+
+  private static File getDirectory(Path file) {
+    if (!Files.exists(file)) {
+      return null;
+    }
+    if (Files.isDirectory(file)) {
+      return file.toAbsolutePath().toFile();
+    }
+    if (Files.isRegularFile(file)) {
+      File parent = file.toAbsolutePath().getParent().toFile();
+      return parent != null ? parent : null;
+    }
+    return null; // bestaat, maar is geen gewoon bestand of directory
   }
 
   /**
